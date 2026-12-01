@@ -462,7 +462,7 @@ SetupProfile() {
 ; HOTKEYS CABANG & WAREHOUSE (F1 & F2) + FUNGSI TAMBAHAN (F3)
 ; ==============================================================================
 $F1:: hewer("Semarang The", "Perhiasan", "{F1}")
-$F2:: hewer("Semarang The", "Berlian", "{F2}")
+$F2:: hewer("Semarang The", "Pesanan", "{F2}")
 $F3:: fungsiTambahan()
 
 hewer(cabang, werhos, salah) {
