@@ -813,11 +813,15 @@ hitungBarisData() {
     WinWaitActive(classSemarClient)
     Sleep 20
     Click(A_ScreenWidth / 2, A_ScreenHeight / 2)
+    Sleep 20
     A_Clipboard := ""
+    Sleep 20
+    Send("^a")
+    Sleep 80
     Send("^c")
 
     if !ClipWait(3) {
-        MsgBox("Gagal mengambil data tabel.")
+        ;MsgBox("Gagal mengambil data tabel.")
         return 0
     }
 
