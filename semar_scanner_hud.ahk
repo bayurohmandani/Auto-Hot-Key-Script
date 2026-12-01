@@ -826,6 +826,7 @@ hitungBarisData() {
     WinWaitActive(classSemarClient)
     Sleep 20
     Click(A_ScreenWidth / 2, A_ScreenHeight / 2)
+    Send("^a")
     A_Clipboard := ""
     Send("^c")
 
