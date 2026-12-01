@@ -407,6 +407,7 @@ SetupProfile() {
         fieldToBranch     := "WindowsForms10.EDIT.app.0.13965fa_r8_ad12"
         fieldWarehouse    := "WindowsForms10.EDIT.app.0.13965fa_r8_ad14"
         fieldScanningCode := "WindowsForms10.EDIT.app.0.13965fa_r8_ad15"
+        fieldMemo         := "WindowsForms10.RICHEDIT50W.app.0.13965fa_r8_ad11"
         buttonNew         := "WindowsForms10.BUTTON.app.0.13965fa_r8_ad110"
         buttonSave        := "WindowsForms10.BUTTON.app.0.13965fa_r8_ad19"
         buttonAudit       := "WindowsForms10.BUTTON.app.0.13965fa_r8_ad17"
@@ -418,6 +419,7 @@ SetupProfile() {
         fieldNumberAL     := "WindowsForms10.Window.b.app.0.13965fa_r7_ad15"
         fieldToBranch     := "WindowsForms10.EDIT.app.0.13965fa_r7_ad12"
         fieldWarehouse    := "WindowsForms10.EDIT.app.0.13965fa_r7_ad14"
+        fieldMemo         := "WindowsForms10.RICHEDIT50W.app.0.13965fa_r7_ad11"
         fieldScanningCode := "WindowsForms10.EDIT.app.0.13965fa_r7_ad15"
         buttonNew         := "WindowsForms10.BUTTON.app.0.13965fa_r7_ad110"
         buttonSave        := "WindowsForms10.BUTTON.app.0.13965fa_r7_ad19"
@@ -430,6 +432,7 @@ SetupProfile() {
         fieldNumberAL     := "WindowsForms10.Window.b.app.0.141b42a_r11_ad15"
         fieldToBranch     := "WindowsForms10.EDIT.app.0.141b42a_r11_ad12"
         fieldWarehouse    := "WindowsForms10.EDIT.app.0.141b42a_r11_ad14"
+        fieldMemo         := "WindowsForms10.RICHEDIT50W.app.0.141b42a_r11_ad11"
         fieldScanningCode := "WindowsForms10.EDIT.app.0.141b42a_r11_ad15"
         buttonNew         := "WindowsForms10.BUTTON.app.0.141b42a_r11_ad110"
         buttonSave        := "WindowsForms10.BUTTON.app.0.141b42a_r11_ad19"
@@ -444,17 +447,16 @@ SetupProfile() {
         fieldWarehouse    := "WindowsForms10.EDIT.app.0.13965fa_r12_ad15"
         fieldDate         := "WindowsForms10.EDIT.app.0.13965fa_r12_ad12"
         fieldEmployee     := "WindowsForms10.EDIT.app.0.13965fa_r12_ad14"
-        fieldMemo         := "WindowsForms10.RICHEDIT50W.app.0.13965fa_r7_ad11"
+        fieldMemo         := "WindowsForms10.RICHEDIT50W.app.0.13965fa_r12_ad11"
         fieldScanningCode := "WindowsForms10.EDIT.app.0.13965fa_r12_ad16"
         fieldSearch       := "WindowsForms10.EDIT.app.0.13965fa_r12_ad11"
         buttonNew         := "WindowsForms10.BUTTON.app.0.13965fa_r12_ad110"
         buttonSave        := "WindowsForms10.BUTTON.app.0.13965fa_r12_ad19"
         buttonAudit       := "WindowsForms10.BUTTON.app.0.13965fa_r12_ad17"
         buttonPrint       := "WindowsForms10.BUTTON.app.0.13965fa_r12_ad18"
-        workerIdentity    := "B"
     }
     else {
-        MsgBox("Variables are not configured, the program cannot run.")
+        MsgBox("SORRY, Variables are not configured, the program cannot run to this PC.")
     }
 }
 
