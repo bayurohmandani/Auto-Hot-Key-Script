@@ -239,7 +239,7 @@ SinkronPeringkat() {
 }
 
 ; ==============================================================================
-; MINI UI OVERLAY TEMA LIGHT (Y=63, KANAN MEPET DEVICE WIDTH - 3)
+; MINI UI OVERLAY TEMA LIGHT
 ; ==============================================================================
 BangunMiniHUD() {
     global hudGui, hudW, hudH, lblTotal, lblAL, lblLastAL, lblStatus, lblRank
@@ -249,7 +249,7 @@ BangunMiniHUD() {
     hudGui.MarginX := 8
     hudGui.MarginY := 6
 
-    hdr := hudGui.Add("Text", "x8 y6 w96 h16 c0F172A BackgroundTrans", "SCANNER")
+    hdr := hudGui.Add("Text", "x8 y6 w96 h16 c0F172A BackgroundTrans", "OP-SCANNER")
     hdr.SetFont("s8 Bold", "Segoe UI")
     hdr.OnEvent("Click", (*) => PostMessage(0xA1, 2, , , hudGui))
 
@@ -274,7 +274,7 @@ BangunMiniHUD() {
     lblLastAL.SetFont("s8", "Segoe UI")
     lblLastAL.OnEvent("Click", (*) => PostMessage(0xA1, 2, , , hudGui))
 
-    foot := hudGui.Add("Text", "x8 y65 w200 h14 Right c64748B BackgroundTrans", "by @bayurohmand")
+    foot := hudGui.Add("Text", "x8 y65 w200 h14 Right c64748B BackgroundTrans", "Automation by IG: @bayurohmand")
     foot.SetFont("s7 Italic", "Segoe UI")
     foot.OnEvent("Click", (*) => PostMessage(0xA1, 2, , , hudGui))
 
@@ -359,106 +359,151 @@ CustomTrayTip(title, message, duration := 3000) {
     SetTimer(() => trayGui.Destroy(), -duration)
 }
 
+
 ; ==============================================================================
 ; GUI SELECTION & AUTO-DETECTION (TEMA LIGHT)
 ; ==============================================================================
+profiles := ["r7", "r8", "r11", "r11b", "r12"]
+
+; Pemetaan awalan class/control per profil (mudah diubah di satu tempat)
+profileHashes := Map(
+    "r7",   "13965fa_r7_ad",
+    "r8",   "13965fa_r8_ad",
+    "r11",  "141b42a_r11_ad",
+    "r11b", "13965fa_r11_ad",
+    "r12",  "13965fa_r12_ad"
+)
+
+detectedClass := ""
+detectedPrefix := ""
+
 GuiA := Gui("+AlwaysOnTop", "Automation for Scanning Operator | @bayurohmand")
 GuiA.BackColor := "F8FAFC"
 GuiA.SetFont("s11 Bold", "Segoe UI")
 GuiA.Add("Text", "Center w250 c0F172A BackgroundTrans", "PILIH VERSI SEMAR CLIENT RUNTIME ENV")
 GuiA.SetFont("s11", "Segoe UI")
-Dropdown := GuiA.Add("DropDownList", "w200 Choose2", ["r7", "r8", "r11", "r12"])
+Dropdown := GuiA.Add("DropDownList", "w200 Choose2", profiles)
 
-if WinExist("ahk_class WindowsForms10.Window.8.app.0.141b42a_r11_ad1") {
-    Dropdown.Choose(3)
+; Auto-detect menggunakan WinExist saja
+foundIndex := 0
+for idx, p in profiles {
+    prefix := profileHashes[p]
+    winClass := "ahk_class WindowsForms10.Window.8.app.0." prefix "1"
+    if WinExist(winClass) {
+        foundIndex := idx
+        detectedClass := winClass
+        detectedPrefix := prefix
+        break
+    }
 }
-else if WinExist("ahk_class WindowsForms10.Window.8.app.0.13965fa_r8_ad1") {
-    Dropdown.Choose(2)
+
+; Jika tidak ada class yang terdaftar di WinExist, coba deteksi window SemarClient secara umum
+if (foundIndex = 0 && WinExist("ahk_exe SemarClient.exe")) {
+    rawClass := WinGetClass("ahk_exe SemarClient.exe")
+    if RegExMatch(rawClass, "WindowsForms10\.Window\.8\.app\.0\.(.+)1$", &m) {
+        detectedClass := "ahk_class " rawClass
+        detectedPrefix := m[1]
+    }
 }
-else if WinExist("ahk_class WindowsForms10.Window.8.app.0.13965fa_r7_ad1") {
-    Dropdown.Choose(1)
-}
-else if WinExist("ahk_class WindowsForms10.Window.8.app.0.13965fa_r12_ad1") {
-    Dropdown.Choose(4)
+
+if (foundIndex > 0) {
+    Dropdown.Choose(foundIndex)
 }
 
 BtnLanjut := GuiA.Add("Button", "w200 Default", "Lanjut")
 BtnLanjut.OnEvent("Click", PilihAplikasi)
+
+; Footer
+GuiA.SetFont("s8.5", "Segoe UI")
+GuiA.Add("Text", "Center w250 c64748B BackgroundTrans y+10", "Automation by IG: @bayurohmand")
+
 GuiA.Show()
 
 PilihAplikasi(*) {
-    global profile := Dropdown.Text
+    global profile, detectedClass, detectedPrefix
 
-    SetupProfile()
+    profile := Dropdown.Text
+
+    if !SetupProfile(profile) {
+        ; Belum ada konfigurasi cocok: cek WinExist lalu minta konfirmasi + peringatan
+        if (detectedPrefix = "" && WinExist("ahk_exe SemarClient.exe")) {
+            rawClass := WinGetClass("ahk_exe SemarClient.exe")
+            if RegExMatch(rawClass, "WindowsForms10\.Window\.8\.app\.0\.(.+)1$", &m) {
+                detectedClass := "ahk_class " rawClass
+                detectedPrefix := m[1]
+            }
+        }
+
+        if (detectedPrefix = "") {
+            MsgBox(
+                "Konfigurasi untuk profil '" profile "' belum tersedia dan window SemarClient tidak terdeteksi (WinExist). Program tidak dapat dijalankan.",
+                "Konfigurasi Tidak Ditemukan",
+                "Icon!"
+            )
+            return
+        }
+
+        resp := MsgBox(
+            "PERINGATAN: Konfigurasi untuk '" profile "' belum tersedia.`n`n"
+            . "Window terdeteksi via WinExist:`n" detectedClass "`n"
+            . "Prefix kontrol otomatis:`n" detectedPrefix "`n`n"
+            . "Apakah Anda ingin membuat konfigurasi otomatis sekarang?`n"
+            . "Catatan: Konfigurasi otomatis bisa saja berjalan ABNORMAL atau salah klik kontrol.",
+            "Konfirmasi Auto-Konfigurasi",
+            "YesNo Icon!"
+        )
+
+        if (resp != "Yes") {
+            return
+        }
+
+        BuildVarsFromPrefix(detectedPrefix)
+    }
+
     GuiA.Destroy()
     PantauHUD()
 }
 
-SetupProfile() {
+BuildVarsFromPrefix(prefix) {
     global
+    semarProcess    := "ahk_exe SemarClient.exe"
+    SemarMsgBox     := "ahk_class #32770"
 
-    semarProcess   := "ahk_exe SemarClient.exe"
-    SemarMsgBox    := "ahk_class #32770"
-
-    if (profile = "r8") {
-        classSemarClient  := "ahk_class WindowsForms10.Window.8.app.0.13965fa_r8_ad1"
-        statusSituation   := "WindowsForms10.STATIC.app.0.13965fa_r8_ad13"
-        fieldNumberAL     := "WindowsForms10.Window.b.app.0.13965fa_r8_ad15"
-        fieldToBranch     := "WindowsForms10.EDIT.app.0.13965fa_r8_ad12"
-        fieldWarehouse    := "WindowsForms10.EDIT.app.0.13965fa_r8_ad14"
-        fieldScanningCode := "WindowsForms10.EDIT.app.0.13965fa_r8_ad15"
-        fieldMemo         := "WindowsForms10.RICHEDIT50W.app.0.13965fa_r8_ad11"
-        buttonNew         := "WindowsForms10.BUTTON.app.0.13965fa_r8_ad110"
-        buttonSave        := "WindowsForms10.BUTTON.app.0.13965fa_r8_ad19"
-        buttonAudit       := "WindowsForms10.BUTTON.app.0.13965fa_r8_ad17"
-        buttonPrint       := "WindowsForms10.BUTTON.app.0.13965fa_r8_ad18"
-    }
-    else if (profile = "r7") {
-        classSemarClient  := "ahk_class WindowsForms10.Window.8.app.0.13965fa_r7_ad1"
-        statusSituation   := "WindowsForms10.STATIC.app.0.13965fa_r7_ad13"
-        fieldNumberAL     := "WindowsForms10.Window.b.app.0.13965fa_r7_ad15"
-        fieldToBranch     := "WindowsForms10.EDIT.app.0.13965fa_r7_ad12"
-        fieldWarehouse    := "WindowsForms10.EDIT.app.0.13965fa_r7_ad14"
-        fieldMemo         := "WindowsForms10.RICHEDIT50W.app.0.13965fa_r7_ad11"
-        fieldScanningCode := "WindowsForms10.EDIT.app.0.13965fa_r7_ad15"
-        buttonNew         := "WindowsForms10.BUTTON.app.0.13965fa_r7_ad110"
-        buttonSave        := "WindowsForms10.BUTTON.app.0.13965fa_r7_ad19"
-        buttonAudit       := "WindowsForms10.BUTTON.app.0.13965fa_r7_ad17"
-        buttonPrint       := "WindowsForms10.BUTTON.app.0.13965fa_r7_ad18"
-    }
-    else if (profile = "r11") {
-        classSemarClient  := "ahk_class WindowsForms10.Window.8.app.0.141b42a_r11_ad1"
-        statusSituation   := "WindowsForms10.STATIC.app.0.141b42a_r11_ad13"
-        fieldNumberAL     := "WindowsForms10.Window.b.app.0.141b42a_r11_ad15"
-        fieldToBranch     := "WindowsForms10.EDIT.app.0.141b42a_r11_ad12"
-        fieldWarehouse    := "WindowsForms10.EDIT.app.0.141b42a_r11_ad14"
-        fieldMemo         := "WindowsForms10.RICHEDIT50W.app.0.141b42a_r11_ad11"
-        fieldScanningCode := "WindowsForms10.EDIT.app.0.141b42a_r11_ad15"
-        buttonNew         := "WindowsForms10.BUTTON.app.0.141b42a_r11_ad110"
-        buttonSave        := "WindowsForms10.BUTTON.app.0.141b42a_r11_ad19"
-        buttonAudit       := "WindowsForms10.BUTTON.app.0.141b42a_r11_ad17"
-        buttonPrint       := "WindowsForms10.BUTTON.app.0.141b42a_r11_ad18"
-    }
-    else if (profile = "r12") {
-        classSemarClient  := "ahk_class WindowsForms10.Window.8.app.0.13965fa_r12_ad1"
-        statusSituation   := "WindowsForms10.STATIC.app.0.13965fa_r12_ad13"
-        fieldNumberAL     := "WindowsForms10.Window.b.app.0.13965fa_r12_ad19"
-        fieldToBranch     := "WindowsForms10.EDIT.app.0.13965fa_r12_ad13"
-        fieldWarehouse    := "WindowsForms10.EDIT.app.0.13965fa_r12_ad15"
-        fieldDate         := "WindowsForms10.EDIT.app.0.13965fa_r12_ad12"
-        fieldEmployee     := "WindowsForms10.EDIT.app.0.13965fa_r12_ad14"
-        fieldMemo         := "WindowsForms10.RICHEDIT50W.app.0.13965fa_r12_ad11"
-        fieldScanningCode := "WindowsForms10.EDIT.app.0.13965fa_r12_ad16"
-        fieldSearch       := "WindowsForms10.EDIT.app.0.13965fa_r12_ad11"
-        buttonNew         := "WindowsForms10.BUTTON.app.0.13965fa_r12_ad110"
-        buttonSave        := "WindowsForms10.BUTTON.app.0.13965fa_r12_ad19"
-        buttonAudit       := "WindowsForms10.BUTTON.app.0.13965fa_r12_ad17"
-        buttonPrint       := "WindowsForms10.BUTTON.app.0.13965fa_r12_ad18"
-    }
-    else {
-        MsgBox("SORRY, Variables are not configured, the program cannot run to this PC.")
-    }
+    ; Struktur lengkap mengikuti r12
+    classSemarClient  := "ahk_class WindowsForms10.Window.8.app.0." prefix "1"
+    statusSituation   := "WindowsForms10.STATIC.app.0." prefix "13"
+    fieldNumberAL     := "WindowsForms10.Window.b.app.0." prefix "19"
+    fieldToBranch     := "WindowsForms10.EDIT.app.0." prefix "13"
+    fieldWarehouse    := "WindowsForms10.EDIT.app.0." prefix "15"
+    fieldDate         := "WindowsForms10.EDIT.app.0." prefix "12"
+    fieldEmployee     := "WindowsForms10.EDIT.app.0." prefix "14"
+    fieldMemo         := "WindowsForms10.RICHEDIT50W.app.0." prefix "11"
+    fieldScanningCode := "WindowsForms10.EDIT.app.0." prefix "16"
+    fieldSearch       := "WindowsForms10.EDIT.app.0." prefix "11"
+    buttonNew         := "WindowsForms10.BUTTON.app.0." prefix "110"
+    buttonSave        := "WindowsForms10.BUTTON.app.0." prefix "19"
+    buttonAudit       := "WindowsForms10.BUTTON.app.0." prefix "17"
+    buttonPrint       := "WindowsForms10.BUTTON.app.0." prefix "18"
 }
+
+SetupProfile(targetProfile := "") {
+    global profile, profileHashes
+
+    if (targetProfile != "")
+        profile := targetProfile
+
+    if !profileHashes.Has(profile) {
+        return false
+    }
+
+    prefix := profileHashes[profile]
+    BuildVarsFromPrefix(prefix)
+
+    return true
+}
+
+
+
 
 ; ==============================================================================
 ; HOTKEYS CABANG & WAREHOUSE (F1 & F2) + FUNGSI TAMBAHAN (F3)
@@ -779,9 +824,9 @@ F5:: Reload()
     (
     === DAFTAR SHORTCUT SEMAR AUTOMATION ===
     [F1]        : Semarang The -> Perhiasan
-    [F2]        : Semarang The -> Berlian
-    [F3]        : Jalankan fungsiTambahan() (Tab 4x + Memo + Tab)
-    [End]       : Save -> Print 2x -> Audit -> New -> fungsiTambahan()
+    [F2]        : Semarang The -> Pesanan
+    [F3]        : Ke Borang Scanning Code
+    [End]       : Save -> Print 2x -> Audit -> New -> Scanning Code    
     [Home]      : New / Bersihkan Form
     [NumpadIns] : Audit Manual
     [NumpadDel] : New Audit Manual
@@ -791,8 +836,11 @@ F5:: Reload()
     [Alt+H]     : Tampilkan Bantuan Ini
     [F5]        : Reload Script
     [Ctrl+Q]    : FORCE EXIT / KILL Script (Darurat Macet)
+
+
+    Automation by IG: @bayurohmand
     )"
-    MsgBox(helpText, "Help Shortcut | by @bayurohmand", "Iconi")
+    MsgBox(helpText, "Jendela Bantuan", "Iconi")
 }
 
 $NumpadSub:: {
