@@ -8,6 +8,7 @@ SetTitleMatchMode 2 ; Mengaktifkan pencarian judul jendela yang lebih fleksibel
 global LocalDir       := "C:\AHKv2"
 global HasilINI       := LocalDir "\hasil.ini"
 global tanggalAktif   := FormatTime(, "yyyyMMdd")
+global JUMLAHPRINT := 2
 
 global profile        := "r8"
 global global_buffer  := ""
@@ -702,7 +703,7 @@ newAudit() {
 ; SCANNING, PRINT 2X (ANTI-MACET <= 10 DETIK), AUDIT, NEW & FUNGSI TAMBAHAN
 ; ==============================================================================
 End:: {
-    global tercetak, teks, teks2, jumlahAL, hasilAkhir, hasilAkhir2, bijian, readyforprint
+    global tercetak, teks, teks2, jumlahAL, hasilAkhir, hasilAkhir2, bijian, readyforprint, JUMLAHPRINT 
     global classSemarClient, buttonSave, SemarMsgBox, fieldNumberAL, buttonPrint
     global isBusy, SAVE_TIMEOUT_MS, AL_TIMEOUT_MS, PRINT_TIMEOUT_MS, WIN_TIMEOUT_SEC
 
@@ -799,7 +800,7 @@ End:: {
 
         ; --- TAHAP 3: PRINT 2 KALI (KLIK 1X PER CETAKAN, TIMEOUT KETAT <= 10 DETIK) ---
         cetakBerhasil := 0
-        Loop 2 {
+        Loop JUMLAHPRINT {
             cetakKe := A_Index
 
             ; 3A. Tunggu tombol Print siap/enabled maksimal 10 detik
@@ -896,7 +897,7 @@ End:: {
         }
 
         ; Pastikan kedua cetakan benar-benar tuntas sebelum lanjut Audit
-        if (cetakBerhasil != 2)
+        if (cetakBerhasil != JUMLAHPRINT)
             return
 
         tercetak := 1
